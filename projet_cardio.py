@@ -1,7 +1,7 @@
 # ============================================================
 # PROJET : PREDICTION DES MALADIES CARDIAQUES
 # Modèles : Régression Logistique, Random Forest, XGBoost
-# Dataset : cardio_train.csv
+# Dataset : dataset_cleaned.csv
 # ============================================================
 
 # ============================================================
@@ -44,24 +44,18 @@ def sauvegarder(nom_fichier):
 # ============================================================
 # 2. CHARGEMENT DU DATASET
 # ============================================================
-# sep=None : détecte automatiquement le séparateur (, ou ;)
-df = pd.read_csv("cardio_train.csv", sep=None, engine="python")
+df = pd.read_csv("dataset_cleaned.csv", sep=None, engine="python")
 
-# Créer les colonnes si elles n'existent pas (version originale du dataset)
+# Créer les colonnes si elles n'existent pas
 if "age_in_years" not in df.columns:
     df["age_in_years"] = df["age"] / 365.25
 if "bmi" not in df.columns:
     df["bmi"] = df["weight"] / (df["height"] / 100) ** 2
 
-print("\n===== APERCU =====")
-print(df.head())
 print("Dimensions :", df.shape)
-df.info()
-print(df.describe())
+print(df.head())
 print("\nValeurs manquantes :")
 print(df.isnull().sum())
-print("\nRépartition de la cible (%) :")
-print(df["cardio"].value_counts(normalize=True) * 100)
 
 # ============================================================
 # 3. NETTOYAGE DES DONNEES
@@ -71,11 +65,9 @@ variables_categorielles = ["gender", "cholesterol", "gluc",
                            "smoke", "alco", "active"]
 variables = variables_numeriques + variables_categorielles
 
-# On garde seulement les variables utiles (sans id) et la cible
+# On garde les variables utiles (sans id) et la cible
 df_clean = df[variables + ["cardio"]].dropna(subset=["cardio"]).copy()
 df_clean["age_in_years"] = df_clean["age_in_years"].round()
-
-nombre_avant = len(df_clean)
 df_clean = df_clean.drop_duplicates()
 
 # Seuils de nettoyage choisis pour le projet (pas des critères médicaux)
@@ -86,10 +78,8 @@ df_clean = df_clean[
     & df_clean["bmi"].between(10, 80)
 ]
 
-print("\n===== NETTOYAGE =====")
-print("Lignes avant :", nombre_avant)
-print("Lignes après :", len(df_clean))
-df_clean.to_csv("results/dataset_cleaned.csv", index=False)
+print("Lignes après nettoyage :", len(df_clean))
+df_clean.to_csv("results/dataset_final.csv", index=False)
 
 # ============================================================
 # 4. ANALYSE EXPLORATOIRE
@@ -106,7 +96,7 @@ sauvegarder("02_distribution_age.png")
 
 plt.figure(figsize=(7, 5))
 sns.countplot(data=df_clean, x="gender", hue="cardio")
-plt.title("Maladies cardiaques selon le sexe")
+plt.title("Maladies cardiaques selon le sexe (1 ou 2)")
 sauvegarder("03_maladie_sexe.png")
 
 plt.figure(figsize=(11, 8))
